@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self' https://cdn.jsdelivr.net data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net data: blob:; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' https://cdn.jsdelivr.net data: blob:; connect-src 'self' https://cdn.jsdelivr.net https://data.jsdelivr.com data: blob:; frame-src https://cdn.jsdelivr.net blob:; object-src 'none'; base-uri 'none'">
+    <meta name="referrer" content="no-referrer">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="gn-math zone launcher">
+    <title>gn-math</title>
+    <style>
+        :root {
+            --text-color: #fff;
+        }
+
+        body:not(.dark-mode) {
+            --text-color: #000;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #333;
+            color: var(--text-color);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--text-color);
+        }
+
+        #searchBar {
+            display: block;
+            margin: 20px auto;
+            padding: 10px;
+            width: 80%;
+            max-width: 800px;
+            border: 1px solid #666;
+            border-radius: 5px;
+            font-size: 16px;
+            background-color: #444;
+            color: #fff;
+        }
+
+        #container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .zone-item {
+            background-color: #444;
+            border: 1px solid #666;
+            border-radius: 5px;
+            overflow: hidden;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+            cursor: pointer;
+            color: #fff;
+        }
+
+        .zone-item img {
+            display: block;
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            object-fit: cover;
+            background-color: #333;
+        }
+
+        .zone-item button {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            background-color: #007bff;
+            color: white;
+            cursor: pointer;
+            border-radius: 0 0 5px 5px;
+            font-size: 14px;
+            transition: background-color 0.2s;
+        }
+
+        .zone-item button:hover {
+            background-color: #0056b3;
+        }
+
+        #zoneViewer {
+            display: none;
+            flex-direction: column;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80%;
+            height: 80%;
+            background: #222;
+            border: 2px solid #000;
+            z-index: 1000;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+        }
+
+        #zoneViewer iframe {
+            flex: 1;
+            width: 100%;
+            min-height: 0;
+            border: none;
+            background-color: #333;
+        }
+
+        #zoneInfo {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 5px;
+            background: #555;
+            color: #fff;
+            font-size: 16px;
+        }
+
+        #zoneTitle {
+            text-align: left;
+        }
+
+        #zoneId {
+            color: #9c9c9c;
+        }
+
+        #controls {
+            text-align: right;
+        }
+
+        #controls button {
+            padding: 5px 10px;
+            margin: 0 5px;
+            border: none;
+            background-color: #007bff;
+            color: white;
+            cursor: pointer;
+            border-radius: 3px;
+            font-size: 14px;
+            transition: background-color 0.2s;
+        }
+
+        #controls button:hover {
+            background-color: #0056b3;
+        }
+
+        #topControls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 10px auto;
+            width: 80%;
+            max-width: 800px;
+        }
+
+        #dataButtons {
+            display: flex;
+            gap: 10px;
+        }
+
+        #dataButtons button {
+            padding: 10px 15px;
+            border: none;
+            background-color: #4CAF50;
+            color: white;
+            cursor: pointer;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+
+        #dataButtons button:hover {
+            background-color: #367C39;
+        }
+
+        #sortOptions {
+            padding: 10px;
+            padding-right: 2rem;
+            border: 1px solid #666;
+            border-radius: 5px;
+            font-size: 16px;
+            appearance: none;
+            background-color: #444;
+            color: #fff;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 5'%3E%3Cpath fill='%23f4f4f4' d='M2 0L0 2h4zm0 5L0 3h4z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right .75rem center;
+            background-size: 8px 10px;
+        }
+
+        #sortOptions:focus-visible {
+            border-color: #80bdff;
+            outline: 0;
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, .25);
+        }
+
+        #darkModeToggle {
+            position: fixed;
+            z-index: 999;
+            bottom: 20px;
+            right: 20px;
+            padding: 10px 15px;
+            border: none;
+            background-color: #007bff;
+            color: white;
+            cursor: pointer;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+
+        #darkModeToggle:hover {
+            background-color: #0056b3;
+        }
+
+        body:not(.dark-mode) {
+            background-color: #f4f4f4;
+            color: #000;
+        }
+
+        body:not(.dark-mode) h1 {
+            color: #000;
+        }
+
+        body:not(.dark-mode) #searchBar {
+            border-color: #ddd;
+            background-color: #fff;
+            color: #000;
+        }
+
+        body:not(.dark-mode) .zone-item {
+            background-color: white;
+            border-color: #ddd;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            color: #000;
+        }
+
+        body:not(.dark-mode) #zoneViewer {
+            background: white;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        body:not(.dark-mode) #zoneViewer iframe {
+            background-color: #fff;
+        }
+
+        body:not(.dark-mode) #zoneInfo {
+            background: #ddd;
+            color: #000;
+        }
+
+        body:not(.dark-mode) #sortOptions {
+            background-color: white;
+            color: #000;
+            border-color: #ddd;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 5'%3E%3Cpath fill='%23343a40' d='M2 0L0 2h4zm0 5L0 3h4z'/%3E%3C/svg%3E");
+        }
+
+        .zone-wrapper {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .zone-count {
+            text-align: center;
+            font-size: 18px;
+            margin-bottom: 10px;
+            color: var(--text-color);
+        }
+
+        @media (max-width: 600px) {
+            #topControls {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+
+            #zoneViewer {
+                width: 96%;
+                height: 90%;
+            }
+
+            #controls {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: flex-end;
+                gap: 5px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                transition-duration: 0.01ms !important;
+                animation-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+
+<body class="dark-mode">
+    <h1>gn-math</h1>
+    <input type="search" id="searchBar" placeholder="Search zones..." aria-label="Search zones">
+    <div id="topControls">
+        <div id="dataButtons">
+            <button type="button" id="saveDataButton">Save Data</button>
+            <button type="button" id="loadDataButton">Load Data</button>
+            <input type="file" id="file" accept=".data,text/plain" hidden />
+        </div>
+        <select id="sortOptions" aria-label="Sort zones">
+            <option value="name">by Name</option>
+            <option value="id">by Id</option>
+            <option value="popular">by Popularity</option>
+        </select>
+    </div>
+    <div class="zone-wrapper">
+        <div id="zoneCount" class="zone-count" aria-live="polite"></div>
+        <div id="container">Loading...</div>
+    </div>
+    <div id="zoneViewer" role="dialog" aria-modal="true" aria-labelledby="zoneName">
+        <div id="zoneInfo">
+            <div id="zoneTitle">
+                <span id="zoneName"></span> <span id="zoneId"></span>
+            </div>
+            <div id="controls">
+                <button type="button" id="closeZoneButton">Close</button>
+                <button type="button" id="fullscreenZoneButton">Fullscreen</button>
+                <button type="button" id="aboutBlankButton">Open in new tab (use if embed is broken)</button>
+            </div>
+        </div>
+    </div>
+    <button type="button" id="darkModeToggle" aria-pressed="true">Toggle Dark Mode</button>
+    <script>
+        const container = document.getElementById('container');
+        const zoneViewer = document.getElementById('zoneViewer');
+        const searchBar = document.getElementById('searchBar');
+        const sortOptions = document.getElementById('sortOptions');
+        const zoneCount = document.getElementById('zoneCount');
+        const zoneName = document.getElementById('zoneName');
+        const zoneId = document.getElementById('zoneId');
+        const fileInput = document.getElementById('file');
+        const darkModeToggle = document.getElementById('darkModeToggle');
+        // https://www.jsdelivr.com/tools/purge
+        const zonesURL = "https://cdn.jsdelivr.net/gh/gn-math/assets@main/zones.json";
+        const coverURL = "https://cdn.jsdelivr.net/gh/gn-math/covers@main";
+        const htmlURL = "https://cdn.jsdelivr.net/gh/gn-math/html@main";
+        const popularityURL = "https://data.jsdelivr.com/v1/stats/packages/gh/gn-math/html@main/files?period=year";
+        const allowedHosts = ["cdn.jsdelivr.net"];
+        const DATA_SEPARATOR = "\n\n|\n\n";
+        const THEME_KEY = "gn-math:theme";
+        const IFRAME_SANDBOX = "allow-scripts allow-forms allow-modals allow-popups allow-pointer-lock allow-orientation-lock allow-downloads";
+        let zones = [];
+        let popularityData = {};
+        let currentZone = null;
+        let zoneFrame = null;
+
+        function describeError(error) {
+            return error instanceof Error ? error.message : String(error);
+        }
+
+        // Returns null for anything that is not a plain https URL, so a hostile
+        // zones.json cannot smuggle in javascript:, data: or http: targets.
+        function resolveURL(value) {
+            if (typeof value !== "string") return null;
+            const expanded = value.replace("{COVER_URL}", coverURL).replace("{HTML_URL}", htmlURL);
+            let url;
+            try {
+                url = new URL(expanded, window.location.href);
+            } catch (error) {
+                return null;
+            }
+            return url.protocol === "https:" ? url : null;
+        }
+
+        function isTrusted(url) {
+            return allowedHosts.includes(url.hostname);
+        }
+
+        // Rejects on network failures *and* on HTTP error statuses, which fetch() resolves normally.
+        async function fetchOk(url) {
+            const response = await fetch(url);
+            if (!response.ok) {
+                throw new Error(`${response.status} ${response.statusText} for ${url}`);
+            }
+            return response;
+        }
+
+        async function listZones() {
+            try {
+                const response = await fetchOk(zonesURL);
+                const json = await response.json();
+                if (!Array.isArray(json)) {
+                    throw new Error("zones.json is not a list of zones");
+                }
+                zones = json;
+            } catch (error) {
+                console.error("Failed to load zones", error);
+                container.textContent = `Error loading zones: ${describeError(error)}`;
+                return;
+            }
+            await fetchPopularity();
+            sortZones();
+            const id = new URLSearchParams(window.location.search).get('id');
+            if (id) {
+                const zone = zones.find(zone => String(zone.id) === id);
+                if (zone) {
+                    openZone(zone);
+                } else {
+                    alert(`No zone with id ${id}.`);
+                }
+            }
+        }
+
+        async function fetchPopularity() {
+            try {
+                const response = await fetchOk(popularityURL);
+                const data = await response.json();
+                if (!Array.isArray(data)) {
+                    throw new Error("popularity stats are not a list of files");
+                }
+                data.forEach(file => {
+                    const idMatch = file.name.match(/\/(\d+)\.html$/);
+                    if (idMatch && file.hits) {
+                        popularityData[parseInt(idMatch[1], 10)] = file.hits.total;
+                    }
+                });
+            } catch (error) {
+                // Popularity is optional: keep the zone list usable, but sorting by
+                // popularity falls back to the order zones.json came in.
+                console.warn("Failed to load popularity stats, sorting by popularity is unavailable", error);
+                popularityData = {};
+            }
+        }
+
+        function sortZones() {
+            const sortBy = sortOptions.value;
+            if (sortBy === 'name') {
+                zones.sort((a, b) => a.name.localeCompare(b.name));
+            } else if (sortBy === 'id') {
+                zones.sort((a, b) => a.id - b.id);
+            } else if (sortBy === 'popular') {
+                zones.sort((a, b) => (popularityData[b.id] || 0) - (popularityData[a.id] || 0));
+            }
+            // Pinned entries (id -1) always stay on top, keeping the sort above stable.
+            zones = [...zones.filter(zone => zone.id === -1), ...zones.filter(zone => zone.id !== -1)];
+            filterZones();
+        }
+
+        function displayZones(visibleZones) {
+            container.textContent = "";
+            visibleZones.forEach(file => {
+                const zoneItem = document.createElement("div");
+                zoneItem.className = "zone-item";
+                zoneItem.onclick = () => openZone(file);
+                const cover = resolveURL(file.cover);
+                if (cover && isTrusted(cover)) {
+                    const img = document.createElement("img");
+                    img.src = cover.href;
+                    img.alt = "";
+                    img.loading = "lazy";
+                    img.referrerPolicy = "no-referrer";
+                    img.onerror = () => {
+                        console.warn(`Failed to load cover for zone ${file.id}`);
+                        img.remove();
+                    };
+                    zoneItem.appendChild(img);
+                }
+                const button = document.createElement("button");
+                button.type = "button";
+                button.textContent = file.name;
+                button.onclick = (event) => {
+                    event.stopPropagation();
+                    openZone(file);
+                };
+                zoneItem.appendChild(button);
+                container.appendChild(zoneItem);
+            });
+            if (visibleZones.length === 0) {
+                container.textContent = "No zones found.";
+            }
+            zoneCount.textContent = `Zones Loaded: ${visibleZones.length}`;
+        }
+
+        function filterZones() {
+            const query = searchBar.value.trim().toLowerCase();
+            displayZones(query ? zones.filter(zone => zone.name.toLowerCase().includes(query)) : zones);
+        }
+
+        async function openZone(file) {
+            const url = resolveURL(file.url);
+            if (!url) {
+                alert("Zone has an unsupported or untrusted URL.");
+                return;
+            }
+            if (!isTrusted(url)) {
+                window.location.href = url.href;
+                return;
+            }
+            try {
+                const response = await fetchOk(url.href);
+                const html = await response.text();
+                if (zoneFrame) {
+                    zoneFrame.remove();
+                }
+                zoneFrame = document.createElement("iframe");
+                zoneFrame.id = "zoneFrame";
+                zoneFrame.title = file.name;
+                zoneFrame.allow = "fullscreen; autoplay; gamepad";
+                zoneFrame.setAttribute("sandbox", IFRAME_SANDBOX);
+                zoneFrame.setAttribute("referrerpolicy", "no-referrer");
+                zoneFrame.srcdoc = html;
+                zoneViewer.appendChild(zoneFrame);
+                currentZone = file;
+                zoneName.textContent = file.name;
+                zoneId.textContent = file.id;
+                zoneViewer.style.display = "flex";
+            } catch (error) {
+                console.error(`Failed to open zone ${file.id}`, error);
+                alert(`Failed to load zone: ${describeError(error)}`);
+            }
+        }
+
+        function openInNewTab() {
+            if (!currentZone) return;
+            const url = resolveURL(currentZone.url);
+            if (!url) {
+                alert("Zone has an unsupported or untrusted URL.");
+                return;
+            }
+            if (!window.open(url.href, "_blank", "noopener,noreferrer")) {
+                alert("Failed to open a new tab, check your popup blocker.");
+            }
+        }
+
+        function closeZone() {
+            zoneViewer.style.display = "none";
+            if (zoneFrame) {
+                zoneFrame.remove();
+                zoneFrame = null;
+            }
+            currentZone = null;
+            zoneName.textContent = "";
+            zoneId.textContent = "";
+        }
+
+        function fullscreenZone() {
+            if (!zoneFrame) return;
+            const request = zoneFrame.requestFullscreen || zoneFrame.mozRequestFullScreen || zoneFrame.webkitRequestFullscreen || zoneFrame.msRequestFullscreen;
+            if (!request) {
+                alert("Fullscreen is not supported by this browser.");
+                return;
+            }
+            Promise.resolve(request.call(zoneFrame)).catch(error => {
+                console.error("Failed to enter fullscreen", error);
+                alert(`Failed to enter fullscreen: ${describeError(error)}`);
+            });
+        }
+
+        function saveData() {
+            let url;
+            try {
+                const data = JSON.stringify({ ...localStorage }) + DATA_SEPARATOR + document.cookie;
+                url = URL.createObjectURL(new Blob([data], {
+                    type: "text/plain"
+                }));
+                const link = document.createElement("a");
+                link.href = url;
+                link.download = `${Date.now()}.data`;
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+            } catch (error) {
+                console.error("Failed to save data", error);
+                alert(`Failed to save data: ${describeError(error)}`);
+            } finally {
+                if (url) {
+                    URL.revokeObjectURL(url);
+                }
+            }
+        }
+
+        function restoreCookies(cookieData) {
+            cookieData.split("; ").forEach(cookie => {
+                const separator = cookie.indexOf("=");
+                if (separator < 1) return;
+                const name = cookie.slice(0, separator);
+                const value = cookie.slice(separator + 1);
+                if (!/^[\w.-]+$/.test(name) || /[;,\s]/.test(value)) return;
+                document.cookie = `${name}=${value}; path=/; SameSite=Lax`;
+            });
+        }
+
+        function loadData(event) {
+            const input = event.target;
+            const file = input.files[0];
+            // Allows re-importing the same file twice in a row.
+            input.value = "";
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onerror = () => {
+                console.error("Failed to read data file", reader.error);
+                alert(`Failed to read file: ${describeError(reader.error)}`);
+            };
+            reader.onload = function (e) {
+                const [localStorageData, cookieData] = e.target.result.split(DATA_SEPARATOR);
+                let parsedData;
+                try {
+                    parsedData = JSON.parse(localStorageData);
+                } catch (error) {
+                    console.error("Failed to load data", error);
+                    alert("Invalid data file.");
+                    return;
+                }
+                if (parsedData === null || typeof parsedData !== "object" || Array.isArray(parsedData)) {
+                    alert("Invalid data file.");
+                    return;
+                }
+                for (const [key, value] of Object.entries(parsedData)) {
+                    if (typeof value === "string") {
+                        localStorage.setItem(key, value);
+                    }
+                }
+                if (cookieData) {
+                    restoreCookies(cookieData);
+                }
+                alert("Data loaded");
+            };
+            reader.readAsText(file);
+        }
+
+        function setDarkMode(enabled) {
+            document.body.classList.toggle('dark-mode', enabled);
+            darkModeToggle.setAttribute('aria-pressed', String(enabled));
+        }
+
+        searchBar.addEventListener('input', filterZones);
+        sortOptions.addEventListener('change', sortZones);
+        fileInput.addEventListener('change', loadData);
+        document.getElementById('saveDataButton').addEventListener('click', saveData);
+        document.getElementById('loadDataButton').addEventListener('click', () => fileInput.click());
+        document.getElementById('closeZoneButton').addEventListener('click', closeZone);
+        document.getElementById('fullscreenZoneButton').addEventListener('click', fullscreenZone);
+        document.getElementById('aboutBlankButton').addEventListener('click', openInNewTab);
+        darkModeToggle.addEventListener('click', () => {
+            const enabled = !document.body.classList.contains('dark-mode');
+            setDarkMode(enabled);
+            try {
+                localStorage.setItem(THEME_KEY, enabled ? 'dark' : 'light');
+            } catch (error) {
+                console.error(error);
+            }
+        });
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && zoneViewer.style.display !== 'none' && zoneFrame) {
+                closeZone();
+            }
+        });
+
+        setDarkMode(localStorage.getItem(THEME_KEY) !== 'light');
+        listZones();
+    </script>
+</body>
+
+</html>
