@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="gn-math zone launcher">
+    <title>gn-math</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="anti-adblock.js" defer></script>
+    <script src="script.js" defer></script>
+</head>
+
+<body class="dark-mode">
+    <h1>gn-math</h1>
+    <div class="ad-slot">
+        <iframe src="https://democratmachinesucceed.com/km9dvd7fp?key=51c9dd135146d5d93f5886779fc2b354" title="Advertisement" loading="lazy" referrerpolicy="no-referrer"></iframe>
+    </div>
+    <input type="search" id="searchBar" placeholder="Search zones..." aria-label="Search zones">
+    <div id="topControls">
+        <div id="dataButtons">
+            <button type="button" id="saveDataButton">Save Data</button>
+            <button type="button" id="loadDataButton">Load Data</button>
+            <input type="file" id="file" accept=".data,text/plain" hidden />
+        </div>
+        <select id="sortOptions" aria-label="Sort zones">
+            <option value="name">by Name</option>
+            <option value="id">by Id</option>
+            <option value="popular">by Popularity</option>
+        </select>
+    </div>
+    <div class="zone-wrapper">
+        <div id="zoneCount" class="zone-count" aria-live="polite"></div>
+        <div id="container">Loading...</div>
+    </div>
+    <div id="zoneViewer" role="dialog" aria-modal="true" aria-labelledby="zoneName">
+        <div id="zoneInfo">
+            <div id="zoneTitle">
+                <span id="zoneName"></span> <span id="zoneId"></span>
+            </div>
+            <div id="controls">
+                <button type="button" id="closeZoneButton">Close</button>
+                <button type="button" id="fullscreenZoneButton">Fullscreen</button>
+                <button type="button" id="aboutBlankButton">about:blank (use if embed is broken)</button>
+            </div>
+        </div>
+    </div>
+    <button type="button" id="darkModeToggle" aria-pressed="true">Toggle Dark Mode</button>
+    <div class="ad-slot">
+        <iframe src="https://democratmachinesucceed.com/km9dvd7fp?key=51c9dd135146d5d93f5886779fc2b354" title="Advertisement" loading="lazy" referrerpolicy="no-referrer"></iframe>
+    </div>
+</body>
+
+</html>
