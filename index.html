@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self' https://cdn.jsdelivr.net data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net data: blob:; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' https://cdn.jsdelivr.net data: blob:; connect-src 'self' https://cdn.jsdelivr.net https://data.jsdelivr.com data: blob:; frame-src https://cdn.jsdelivr.net blob:; object-src 'none'; base-uri 'none'">
+    <meta name="referrer" content="no-referrer">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>gn-math</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="dark-mode">
+    <h1>gn-math</h1>
+    <input type="text" id="searchBar" placeholder="Search zones..." onkeyup="filterZones()">
+    <div id="topControls"> 
+        <div id="dataButtons">
+            <button onclick="saveData()">Save Data</button>
+            <button onclick="document.getElementById('file').click()">Load Data</button>
+            <input type="file" id="file" style="display:none" onchange="loadData(event)" />
+        </div>
+        <select id="sortOptions" onchange="sortZones()">
+            <option value="name">by Nameㅤ</option>
+            <option value="id">by Idㅤ</option>
+            <option value="popular">by Popularityㅤ</option>
+        </select>
+    </div>
+    <div class="zone-wrapper">
+        <div id="zoneCount" class="zone-count"></div>
+        <div id="container">Loading...</div>
+    </div>      
+    <div id="zoneViewer">
+        <div id="zoneInfo">
+            <div id="zoneTitle">
+                <span id="zoneName"></span> <span id="zoneId"></span>
+            </div>
+            <div id="controls">
+                <button onclick="closeZone()">Close</button>
+                <button onclick="fullscreenZone()">Fullscreen</button>
+                <button onclick="aboutBlank()">Open in new tab (use if embed is broken)</button>
+            </div>
+        </div>
+        <iframe id="zoneFrame" sandbox="allow-scripts allow-forms allow-modals allow-pointer-lock allow-orientation-lock"
+            referrerpolicy="no-referrer" allowfullscreen></iframe>
+    </div>
+    <button id="darkModeToggle">Toggle Dark Mode</button>
+    <script src="script.js"></script>
+</body>
+
+</html>
