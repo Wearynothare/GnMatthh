@@ -175,17 +175,6 @@ h1 {
     background-color: #367C39;
 }
 
-#dataButtons input[type="file"] {
-    display: inline-block;
-    padding: 10px 15px;
-    border: 1px solid #666;
-    border-radius: 5px;
-    font-size: 16px;
-    cursor: pointer;
-    background-color: #555;
-    color: #fff;
-}
-
 #sortOptions {
     padding: 10px;
     padding-right: 2rem;
@@ -259,12 +248,6 @@ body:not(.dark-mode) #zoneViewer iframe {
 
 body:not(.dark-mode) #zoneInfo {
     background: #ddd;
-    color: #000;
-}
-
-body:not(.dark-mode) #dataButtons input[type="file"] {
-    border-color: #ddd;
-    background-color: #f9f9f9;
     color: #000;
 }
 
